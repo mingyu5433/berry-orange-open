@@ -220,6 +220,7 @@ button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
 .hello h2{font:clamp(32px,3.6vw,42px)/1.15 Jua,sans-serif;margin:4px 0 10px}
 .hello ol{margin:0 0 16px;padding-left:24px;font-size:18px}
 .hello li{margin-bottom:6px}
+.rit{margin:2px 0 16px;font-size:20px;min-height:60px;background:var(--tom)}
 .att{background:#e6f6ff;border:3px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:6px}
 .att b{font:20px Jua,sans-serif;display:block;margin-bottom:2px;color:var(--blu)}
 .leg{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px;font-size:15px}
@@ -564,6 +565,7 @@ pc.addEventListener("click",e=>{
   else if(b){const [i,p]=b.dataset.rank.split(",").map(Number);const k=ranks[p].indexOf(i);if(k>-1)ranks[p].splice(k,1);else ranks[p].push(i);pc.querySelectorAll(`.rb.p${p}`).forEach(x=>{const j=+x.dataset.rank.split(",")[0],r=ranks[p].indexOf(j);x.classList.toggle("on",r>-1);x.textContent=r>-1?r+1:"·"});verdict()}
   else if(e.target.closest("[data-rreset]")){ranks=[[],[]];pc.querySelectorAll(".rb").forEach(x=>{x.classList.remove("on");x.textContent="·"});verdict()}
   else if(e.target.closest("[data-draw]"))draw();
+  else if(e.target.closest("[data-ritual]")){mg.hidden=false;ritual=true;start(rnd(MG.length))}
   else if(e.target.closest("[data-refill]"))$("cf").hidden=false;
 });
 const ATT=["오늘 기분을 연애 드라마 제목 하나로 말하며 입장하기","서로의 첫인상을 딱 세 단어로 말하며 입장하기","이번 주에 상대 때문에 웃었던 순간 하나 말하며 입장하기","상대 말투 성대모사 한 마디로 입장하기","요즘 상대가 의심스러운(?) 행동 하나를 연기하며 입장하기","오늘 데이트에 점수를 매기고 이유 한 줄 말하며 입장하기"];
@@ -571,9 +573,9 @@ function renderHello(){
   cur=null;
   pc.innerHTML=`<div class="hello"><div class="meta"><span class="stamp" style="background:var(--org)">오픈 안내</span><span class="ep">딸기랑 오렌지는 오늘도 영업중</span></div>
   <div class="duo"><svg><use href="#berry"/></svg><svg><use href="#orng"/></svg></div><h2>뽑기 버튼을 누르면 쪽지가 나와요</h2>
+  <button class="pbtn rit" data-ritual>오픈 의식: 누가 첫 쪽지를 뽑을까?</button>
   <ol><li>집게가 캡슐을 뽑으면 쪽지가 펼쳐지며 질문이 나옵니다.</li><li>각자 이름 버튼으로 고르고, 한 명씩 돌아가며 이유를 말합니다.</li><li>서로 먼저 말하라고 미루면 아래 <b>미니게임</b>으로 정합니다.</li><li>한 번 나온 쪽지는 다시 나오지 않습니다.</li></ol>
-  <div class="leg"><span><i style="background:${COL.b}"></i>밸런스</span><span><i style="background:${COL.r}"></i>순위 매기기</span><span><i style="background:${COL.s}"></i>썰 토론</span><span><i style="background:${COL.w}"></i>직장 공감</span><span><i style="background:${COL.h}"></i>19금</span></div>
-  <div class="att"><b>출석체크</b>${esc(ATT[rnd(ATT.length)])}</div></div>`;
+  <div class="leg"><span><i style="background:${COL.b}"></i>밸런스</span><span><i style="background:${COL.r}"></i>순위 매기기</span><span><i style="background:${COL.s}"></i>썰 토론</span><span><i style="background:${COL.w}"></i>직장 공감</span><span><i style="background:${COL.h}"></i>19금</span></div></div>`;
 }
 function renderDone(){
   cur=null;
@@ -612,7 +614,7 @@ function menu(){
   body.innerHTML=`<div class="menu"><button class="card rand" data-g="-1"><i style="background:#fff;color:var(--org)">?</i><b>아무거나</b><span>10개 중 하나를 랜덤으로 골라 바로 시작합니다.</span></button>${MG.map((g,i)=>`<button class="card" data-g="${i}"><i style="background:${GC[i]}">${i+1}</i><b>${g.n}</b><span>${g.d}</span></button>`).join("")}</div><p class="small" style="text-align:center;margin:0 0 14px">진 사람이 먼저 이야기합니다. 연타 없이 한 번씩만 누르는 게임들입니다.</p>`;
   body.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>start(+b.dataset.g<0?rnd(MG.length):+b.dataset.g));
 }
-let gi=0;
+let gi=0,ritual=false;
 function start(i){
   clean();gi=i;const g=MG[i];$("mgTitle").textContent=g.n;$("mgBack").hidden=false;
   body.innerHTML=`<div class="play"><div class="zone z0" id="z0"><svg class="zc"><use href="#berry"/></svg><div class="nm">딸기</div><div class="st" id="s0"></div><div class="hint" id="h0"></div></div><div class="mid" id="mid"></div><div class="zone z1" id="z1"><svg class="zc"><use href="#orng"/></svg><div class="nm">오렌지</div><div class="st" id="s1"></div><div class="hint" id="h1"></div></div></div>`;
@@ -627,12 +629,12 @@ function finish(loser,why){
   setTimeout(()=>{if(t!==G.tok)return;
     const pl=body.querySelector(".play");if(!pl)return;
     const d=document.createElement("div");d.className="res";
-    d.innerHTML=`<div class="who" style="color:${loser?"var(--mg)":"var(--su)"}">${NM[loser]} 먼저!</div><div class="why">${esc(why)}</div><div class="row"><button class="pbtn" id="rAgain">한 판 더</button><button class="x" id="rMenu">다른 게임</button><button class="x" id="rBack">질문으로 돌아가기</button></div>`;
+    d.innerHTML=`<div class="who" style="color:${loser?"var(--mg)":"var(--su)"}">${ritual?NM[loser]+"가 첫 쪽지!":NM[loser]+" 먼저!"}</div><div class="why">${esc(why)}${ritual?" 첫 쪽지는 "+NM[loser]+"가 뽑기 버튼을 눌러 주세요.":""}</div><div class="row"><button class="pbtn" id="rAgain">한 판 더</button><button class="x" id="rMenu">다른 게임</button><button class="x" id="rBack">${ritual?"뽑으러 가기":"질문으로 돌아가기"}</button></div>`;
     pl.appendChild(d);$("rAgain").onclick=()=>start(gi);$("rMenu").onclick=menu;$("rBack").onclick=closeMg;
   },700);
 }
-function closeMg(){clean();mg.hidden=true}
-$("mgOpen").onclick=()=>{mg.hidden=false;menu()};
+function closeMg(){clean();mg.hidden=true;ritual=false}
+$("mgOpen").onclick=()=>{mg.hidden=false;ritual=false;menu()};
 $("mgClose").onclick=closeMg;$("mgBack").onclick=menu;
 
 function gTen(){
