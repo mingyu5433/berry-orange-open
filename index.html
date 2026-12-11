@@ -156,6 +156,11 @@ button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
 .aimh{position:absolute;left:100px;right:10px;top:24px;z-index:4;background:rgba(255,255,255,.9);border:3px solid var(--line);border-radius:12px;padding:6px 10px;font:16px Jua,sans-serif;text-align:center;color:var(--line)}
 .aimh[hidden]{display:none}
 .go.aim{background:var(--tom);animation:pulse 1s infinite alternate}@keyframes pulse{to{filter:brightness(1.15)}}
+.lgd{flex:none;display:grid;grid-template-columns:repeat(2,auto);gap:3px 12px;align-content:center;padding:6px 12px;background:var(--paper);border:3px solid var(--line);border-radius:14px;font-size:13px;color:var(--pink);line-height:1.25}
+.lgd span{display:flex;align-items:center;gap:6px;white-space:nowrap}.lgd i{width:13px;height:13px;border-radius:50%;border:2px solid var(--line);flex:none}
+.qBtn{flex:none;min-height:62px;padding:0 18px;border-radius:18px;background:var(--grn);color:#fff;border:4px solid var(--line);box-shadow:0 5px 0 var(--line);font-size:20px}
+.qBtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.qBtn:disabled{opacity:.55}
+.mgBtn small{display:none}
 .stick{width:30px;display:flex;flex-direction:column;align-items:center}
 .stick i{width:26px;height:26px;border-radius:50%;background:var(--yel);border:3px solid var(--line)}
 .stick b{width:8px;height:26px;background:var(--line);border-radius:4px}
@@ -167,7 +172,7 @@ button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
     <div class="sign j"><i></i><i></i>쪽지 뽑기<i></i><i></i></div>
     <div class="body">
       <div class="glass" id="glass">
-        <div class="rail"></div><div class="aimh" id="aimh" hidden>화살표를 누르고 있으면 집게가 움직여요. 위치를 맞추고 '내려!'</div>
+        <div class="rail"></div><div class="aimh" id="aimh" hidden>색깔로 쪽지 종류를 노려 보세요. 캡슐 가운데에 맞출수록 잘 잡혀요.</div>
         <div class="chute"></div>
         <div class="claw" id="claw">
           <div class="cable" id="cable"></div>
@@ -209,7 +214,7 @@ button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
 </style>
 <section class="right">
   <div class="paperWrap"><svg class="peek pk1" aria-hidden="true"><use href="#orng"/></svg><article class="paper" id="paper"><div class="crease"></div><div class="pc" id="pc"></div></article></div>
-  <div class="tools"><button class="mgBtn j" id="mgOpen">누가 먼저 말할까? <small>미니게임 10종</small></button></div>
+  <div class="tools"><div class="lgd" id="lgd"></div><button class="qBtn j" id="quickBtn">빨리 뽑기</button><button class="mgBtn j" id="mgOpen">누가 먼저 말할까? <small>미니게임 10종</small></button></div>
 </section>
 </main>
 
@@ -340,7 +345,7 @@ button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
 </div></div>
 <div class="ov" id="cf" hidden><div class="dlg"><h3>쪽지를 다시 채울까요?</h3><p>지금까지 뽑은 기록이 지워지고, 모든 질문이 다시 나올 수 있게 됩니다.</p><div class="row" style="display:flex;gap:10px;justify-content:center"><button class="x" id="cfNo">아니요</button><button class="pbtn" id="cfYes">다시 채우기</button></div></div></div>
 <div class="toast" id="toast" hidden></div>
-<div class="ver">v4</div>
+<div class="ver">v7</div>
 <canvas id="cft" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40"></canvas>
 </div>
 
@@ -537,9 +542,14 @@ const capSVG=(c,f)=>`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fil
 const PCOL=[COL.b,COL.b,COL.r,COL.s,COL.w,COL.h,"#ffd23f","#f0503c"];
 const glass=$("glass"),claw=$("claw"),cable=$("cable"),head=$("head");
 let pile=[],busy=false;
-function makeCap(x,y,isNew){
+const inPile=id=>pile.some(p=>p.dataset.id===id);
+function pileQ(){
+  for(let k=0;k<40;k++){const q=pickQ();if(!q)return null;if(!inPile(q.id))return q}
+  const r=QS.filter(q=>inMode(q)&&!played.has(q.id)&&!inPile(q.id));return r.length?r[rnd(r.length)]:null;
+}
+function makeCap(x,y,isNew,q){
   const d=document.createElement("div");d.className="cap"+(isNew?" new":"");
-  d.dataset.c=PCOL[rnd(PCOL.length)];d.innerHTML=capSVG(d.dataset.c,rnd(FACES.length));
+  d.dataset.id=q.id;d.dataset.c=colorOf(q);d.innerHTML=capSVG(d.dataset.c,rnd(FACES.length));
   d.style.left=x+"px";d.style.top=y+"px";d.style.transform=`rotate(${rnd(50)-25}deg)`;
   glass.appendChild(d);return d;
 }
@@ -550,20 +560,21 @@ function slots(){
 }
 function buildPile(){
   pile.forEach(p=>p.remove());pile=[];
-  slots().forEach(s=>pile.push(makeCap(Math.max(96,s.x),s.y)));
+  slots().forEach(s=>{const q=pileQ();if(q)pile.push(makeCap(Math.max(96,s.x),s.y,false,q))});
 }
 function refill(){
   const taken=pile.map(p=>({x:parseFloat(p.style.left),y:parseFloat(p.style.top)}));
   const free=slots().filter(s=>!taken.some(t=>Math.abs(t.x-s.x)<20&&Math.abs(t.y-s.y)<20));
   const s=free[0]||slots()[rnd(6)];
-  const c=makeCap(Math.max(96,s.x),s.y,true);pile.push(c);
+  const q=pileQ();if(!q)return;
+  const c=makeCap(Math.max(96,s.x),s.y,true,q);pile.push(c);
   requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove("new")));
 }
 
 /* ---------- 소리 ---------- */
 const SND={on:true,ctx:null,hum:null};
 try{SND.on=localStorage.getItem("bo-sound")!=="0"}catch(e){}
-function ac(){try{if(!SND.ctx)SND.ctx=new(window.AudioContext||window.webkitAudioContext)();if(SND.ctx.state==="suspended")SND.ctx.resume()}catch(e){}return SND.ctx}
+function ac(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback"}catch(e){}try{if(!SND.ctx)SND.ctx=new(window.AudioContext||window.webkitAudioContext)();if(SND.ctx.state==="suspended")SND.ctx.resume()}catch(e){}return SND.ctx}
 function tone(f,d,type,vol,to,delay){if(!SND.on)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
 function noise(d,vol,freq,delay){if(!SND.on)return;const c=ac();if(!c)return;const t=c.currentTime+(delay||0),n=Math.floor(c.sampleRate*d),buf=c.createBuffer(1,n,c.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=buf;f.type="bandpass";f.frequency.value=freq||1500;g.gain.value=vol||.2;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}
 const sfx={
@@ -636,10 +647,11 @@ const CR=6,GRIP=34;
 let aim=false,mv=0,aimQ=null,aimT=0,lastT=0;
 const clawX=()=>claw.offsetLeft+42;
 const setPad=on=>{$("lBtn").disabled=!on;$("rBtn").disabled=!on;$("aimh").hidden=!on;const g=$("drawBtn");g.classList.toggle("aim",on);g.textContent=on?"내려!":"뽑기!"};
+let tries=0;
 function startAim(){
   if(busy||aim)return;
-  const q=pickQ();if(!q){renderDone();return}
-  aimQ=q;aim=true;sfx.tap();
+  if(!pile.length){if(!pickQ()){renderDone();return}buildPile();if(!pile.length){renderDone();return}}
+  aim=true;sfx.tap();
   const x=clawX();claw.style.transition="none";claw.style.left=x+"px";
   setPad(true);clearTimeout(aimT);aimT=setTimeout(()=>{if(aim)dropClaw()},20000);
 }
@@ -655,20 +667,49 @@ function moveLoop(now){
   const stop=()=>{b.classList.remove("hold");if(mv===d)mv=0};
   ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
 });
+async function backToAim(msg){
+  toast(msg);await sleep(300);busy=false;$("drawBtn").disabled=false;
+  aim=true;claw.style.transition="none";setPad(true);clearTimeout(aimT);aimT=setTimeout(()=>{if(aim)dropClaw()},20000);
+}
 async function dropClaw(){
   if(!aim)return;
   aim=false;mv=0;humOff();clearTimeout(aimT);setPad(false);
   busy=true;$("drawBtn").disabled=true;
-  const q=aimQ,x=clawX();
-  const cap=pile.reduce((best,c)=>{const d=Math.abs(parseFloat(c.style.left)+28-x)+parseFloat(c.style.top)*.08;return !best||d<best.d?{c,d}:best},null).c;
-  const col=colorOf(q);cap.innerHTML=capSVG(col,rnd(FACES.length));
-  const cx=parseFloat(cap.style.left)+28,cy=parseFloat(cap.style.top);
-  claw.style.transition="";void claw.offsetWidth;claw.style.left=cx+"px";await sleep(380);
-  sfx.down();cable.style.height=Math.max(18,cy-GRIP-CR)+"px";await sleep(900);
-  claw.classList.add("closed");sfx.grab();await sleep(380);
-  pile=pile.filter(p=>p!==cap);cap.style.transform="rotate(0)";cap.style.left="";cap.style.top="";head.appendChild(cap);
+  const x=clawX(),mercy=tries>=2;
+  const near=pile.map(c=>({c,d:Math.abs(parseFloat(c.style.left)+28-x),t:parseFloat(c.style.top)})).sort((a,b)=>(a.d+a.t*.05)-(b.d+b.t*.05));
+  let tgt=near[0],chance=0;
+  if(tgt){chance=tgt.d<=12?.92:tgt.d<=24?.68:tgt.d<=34?.38:0}
+  if(mercy&&tgt)chance=1;
+  claw.style.transition="";
+  if(mercy&&tgt){claw.style.left=(parseFloat(tgt.c.style.left)+28)+"px";await sleep(400)}
+  const depth=tgt?tgt.t:glass.clientHeight-150;
+  sfx.down();cable.style.height=Math.max(18,depth-GRIP-CR)+"px";await sleep(900);
+  claw.classList.add("closed");
+  if(!tgt||Math.random()>=chance){
+    tone(700,.12,"square",.06);tone(420,.2,"square",.06,null,.13);await sleep(380);
+    sfx.up();cable.style.height="18px";await sleep(900);claw.classList.remove("closed");
+    tries++;return backToAim(tries>=2?"또 놓쳤어요! 다음 한 번은 무조건 잡혀요.":"헛손질! 캡슐 가운데를 노려서 다시 내려 보세요.");
+  }
+  sfx.grab();await sleep(380);
+  const cap=tgt.c;pile=pile.filter(p=>p!==cap);cap.style.transform="rotate(0)";cap.style.left="";cap.style.top="";head.appendChild(cap);
   sfx.up();cable.style.height="18px";await sleep(900);
-  humOn();claw.style.left="46px";await sleep(950);humOff();
+  const slip=!mercy&&Math.random()<.16;
+  humOn();claw.style.left="46px";
+  if(slip){
+    await sleep(420);humOff();
+    const g=glass.getBoundingClientRect(),r=cap.getBoundingClientRect();
+    cap.style.transition="none";cap.style.left=(r.left-g.left)+"px";cap.style.top=(r.top-g.top)+"px";glass.appendChild(cap);
+    const taken=pile.map(p=>({x:parseFloat(p.style.left),y:parseFloat(p.style.top)}));
+    const free=slots().filter(sl=>!taken.some(t=>Math.abs(t.x-sl.x)<20&&Math.abs(t.y-sl.y)<20));
+    const sl=free.find(f=>Math.abs(f.x-(r.left-g.left))<90)||free[0]||slots()[0];
+    void cap.offsetWidth;cap.style.transition="";cap.style.top=sl.y+"px";cap.style.transform=`rotate(${rnd(50)-25}deg)`;
+    tone(900,.35,"sine",.09,300);noise(.12,.25,400,.35);pile.push(cap);
+    await sleep(600);claw.style.transition="none";
+    tries++;return backToAim(tries>=2?"아깝다, 미끄러졌어요! 다음 한 번은 무조건 잡혀요.":"아깝다! 캡슐이 미끄러졌어요. 다시 도전!");
+  }
+  await sleep(950);humOff();
+  tries=0;
+  const q=QS.find(z=>z.id===cap.dataset.id),col=cap.dataset.c;
   const g=glass.getBoundingClientRect(),r=cap.getBoundingClientRect();
   claw.classList.remove("closed");sfx.drop();
   cap.style.transition="none";cap.style.left=(r.left-g.left)+"px";cap.style.top=(r.top-g.top)+"px";glass.appendChild(cap);
@@ -683,6 +724,26 @@ async function dropClaw(){
   busy=false;$("drawBtn").disabled=false;
 }
 function draw(){if(aim)dropClaw();else startAim()}
+function renderLegend(){
+  const items=spicy?[[COL.h,"19금"],[COL.x,"매운맛"]]:[[COL.b,"밸런스"],[COL.r,"순위 매기기"],[COL.s,"썰 토론"],[COL.w,"직장 공감"],[COL.h,"19금"]];
+  $("lgd").innerHTML=items.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("");
+}
+async function quickDraw(){
+  if(busy)return;
+  if(aim){aim=false;mv=0;humOff();clearTimeout(aimT);setPad(false);claw.style.transition=""}
+  if(!pile.length){if(!pickQ()){renderDone();return}buildPile();if(!pile.length){renderDone();return}}
+  busy=true;$("drawBtn").disabled=true;$("quickBtn").disabled=true;
+  const cap=pile[rnd(pile.length)];pile=pile.filter(p=>p!==cap);
+  const q=QS.find(z=>z.id===cap.dataset.id),col=cap.dataset.c;
+  cap.style.transition="transform .35s,opacity .35s";cap.style.transform="translateY(-24px) scale(1.25)";tone(520,.2,"triangle",.09,980);
+  await sleep(320);cap.style.opacity="0";cap.style.transform="translateY(-24px) scale(.2)";await sleep(300);cap.remove();
+  const oc=$("ocap");$("ocapT").style.background=col;oc.className="ocap";void oc.offsetWidth;oc.classList.add("in");sfx.drop();
+  await sleep(450);oc.classList.add("open");sfx.pop();await sleep(350);
+  played.add(q.id);save();upd();sfx.paper();renderQ(q,true);refill();tries=0;
+  await sleep(700);oc.className="ocap";
+  busy=false;$("drawBtn").disabled=false;$("quickBtn").disabled=false;
+}
+$("quickBtn").onclick=quickDraw;
 $("drawBtn").addEventListener("click",draw);
 
 /* ---------- 종이 ---------- */
@@ -731,7 +792,7 @@ function renderHello(){
   pc.innerHTML=`<div class="hello"><div class="meta"><span class="stamp" style="background:var(--org)">오픈 안내</span><span class="ep">딸기랑 오렌지는 오늘도 영업중</span></div>
   <div class="duo"><svg><use href="#berry"/></svg><svg><use href="#orng"/></svg></div><h2>뽑기 버튼을 누르면 쪽지가 나와요</h2>
   <button class="pbtn rit" data-ritual>오픈 의식: 누가 첫 쪽지를 뽑을까?</button>
-  <ol><li>집게가 캡슐을 뽑으면 쪽지가 펼쳐지며 질문이 나옵니다.</li><li>각자 이름 버튼으로 고르고, 한 명씩 돌아가며 이유를 말합니다.</li><li>서로 먼저 말하라고 미루면 아래 <b>미니게임</b>으로 정합니다.</li><li>한 번 나온 쪽지는 다시 나오지 않습니다.</li></ol>
+  <ol><li>화살표로 집게를 움직여 원하는 색 캡슐을 노리고 "내려!"를 누르세요. 가운데를 맞출수록 잘 잡히고, 가끔 미끄러지기도 합니다.</li><li>각자 이름 버튼으로 고르고, 한 명씩 돌아가며 이유를 말합니다.</li><li>서로 먼저 말하라고 미루면 아래 <b>미니게임</b>으로 정합니다.</li><li>한 번 나온 쪽지는 다시 나오지 않습니다.</li></ol>
   <div class="leg"><span><i style="background:${COL.b}"></i>밸런스</span><span><i style="background:${COL.r}"></i>순위 매기기</span><span><i style="background:${COL.s}"></i>썰 토론</span><span><i style="background:${COL.w}"></i>직장 공감</span><span><i style="background:${COL.h}"></i>19금</span><span><i style="background:${COL.x}"></i>매운맛(야한 버전 전용)</span></div></div>`;
 }
 function renderDone(){
@@ -740,11 +801,11 @@ function renderDone(){
   unfold();
 }
 function spLabel(){const b=$("spBtn");b.classList.toggle("on",spicy);b.textContent=spicy?"야한 버전 ON":"야한 버전만";document.querySelector(".lamp").lastChild.textContent=spicy?"19금":"OPEN";bgmSync()}
-$("spBtn").onclick=()=>{if(busy)return;if(aim){aim=false;mv=0;humOff();clearTimeout(aimT);setPad(false);claw.style.transition=""}spicy=!spicy;try{localStorage.setItem("bo-spicy",spicy?"1":"0")}catch(e){}spLabel();upd();sfx.tap();if(spicy)ac();toast(spicy?"심야 영업 시작: 19금 쪽지와 매운맛 쪽지만 나와요.":"일반 버전으로 돌아왔어요.")};
+$("spBtn").onclick=()=>{if(busy)return;if(aim){aim=false;mv=0;humOff();clearTimeout(aimT);setPad(false);claw.style.transition=""}spicy=!spicy;try{localStorage.setItem("bo-spicy",spicy?"1":"0")}catch(e){}spLabel();upd();buildPile();renderLegend();tries=0;sfx.tap();if(spicy)ac();toast(spicy?"심야 영업 시작: 19금 쪽지와 매운맛 쪽지만 나와요.":"일반 버전으로 돌아왔어요.")};
 spLabel();
 $("resetBtn").onclick=()=>$("cf").hidden=false;
 $("cfNo").onclick=()=>$("cf").hidden=true;
-$("cfYes").onclick=()=>{played=new Set();save();upd();$("cf").hidden=true;renderHello();toast("쪽지를 다시 가득 채웠어요.")};
+$("cfYes").onclick=()=>{played=new Set();save();upd();buildPile();$("cf").hidden=true;renderHello();toast("쪽지를 다시 가득 채웠어요.")};
 $("fsBtn").onclick=async()=>{
   const el=document.documentElement;
   try{if(document.fullscreenElement||document.webkitFullscreenElement){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;await f.call(el)}}
@@ -891,7 +952,7 @@ function gStop(){
 /* ---------- 시작 ---------- */
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)$("fsBtn").hidden=true;
-upd();renderHello();
+upd();renderHello();renderLegend();
 requestAnimationFrame(buildPile);
 let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!busy)buildPile()},150)}).observe(glass);
 }
