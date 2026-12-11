@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>딸기랑 오렌지는 영업중</title>
-<meta name="claude:search" content="두 사람이 아이패드를 가로로 놓고 하는 커플 밸런스게임입니다. 딸기와 오렌지 캐릭터가 두 플레이어입니다. 인형뽑기 기계의 집게가 캡슐을 뽑으면 접힌 종이가 펼쳐지며 밸런스 질문, 순위 매기기, 사연 토론 문제가 나오고, 한 번 나온 문제는 다시 나오지 않습니다. 누가 먼저 말할지 정하는 가위바위보, 사다리 타기, 베스킨라빈스 31 같은 차분한 미니게임 10개와 효과음, 직접 조종하는 집게, 야한 버전 모드가 들어 있습니다. 하늘색 배경, 초록 언덕, 빨간 줄무늬 차양과 전구 두른 초록 간판 제목이 있는 플랫 일러스트 스타일입니다.">
+<meta name="claude:search" content="두 사람이 아이패드를 가로로 놓고 하는 커플 밸런스게임입니다. 딸기와 오렌지 캐릭터가 두 플레이어입니다. 인형뽑기 기계의 집게가 캡슐을 뽑으면 접힌 종이가 펼쳐지며 밸런스 질문, 순위 매기기, 사연 토론 문제가 나오고, 한 번 나온 문제는 다시 나오지 않습니다. 누가 먼저 말할지 정하는 가위바위보, 사다리 타기, 베스킨라빈스 31 같은 차분한 미니게임 10개와 효과음, 직접 조종하는 집게, 밤 분위기와 배경음악이 나오는 야한 버전 모드가 들어 있습니다. 하늘색 배경, 초록 언덕, 빨간 줄무늬 차양과 전구 두른 초록 간판 제목이 있는 플랫 일러스트 스타일입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -71,6 +71,25 @@ button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
 .sb{background:var(--paper);color:var(--pink);border:3px solid var(--line);border-radius:14px;min-height:44px;padding:0 9px;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 var(--line)}
 .hd .shop{gap:9px;padding:7px 16px}.hd .shop .who2{font-size:19px}.hd .big{font-size:38px}.hd .fr{width:42px;height:42px}.hd .lamp{font-size:15px;padding:2px 10px 0 7px}.hd .hr{gap:8px;flex-wrap:nowrap}
 @media (max-width:1100px){.hd .shop .who2{font-size:17px}.hd .big{font-size:34px}.hd .fr{width:36px;height:36px}.hd .hr{flex-wrap:wrap}}
+.app{transition:background .9s}
+.app.night{--sky1:#1b1033;--sky2:#5a1d4f;--hill:#3a1d48;--hill2:#26123a;--cloud:#7d6aa3;--ink:#f6e9ff;--tom:#c8264f}
+.moon{position:absolute;right:7%;top:17%;width:64px;height:64px;border-radius:50%;box-shadow:inset -15px 5px 0 0 #ffe9a8;filter:drop-shadow(0 0 16px rgba(255,225,150,.7));opacity:0;transition:opacity .9s}
+.stars{position:absolute;left:0;right:0;top:0;height:60%;opacity:0;transition:opacity .9s;background-image:radial-gradient(2px 2px at 8% 22%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 21% 9%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 33% 30%,#ffe 50%,transparent 51%),radial-gradient(2px 2px at 47% 14%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 34%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 66% 8%,#ffe 50%,transparent 51%),radial-gradient(1.5px 1.5px at 77% 28%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 88% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 95% 38%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 13% 42%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 46%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 72% 48%,#fff 50%,transparent 51%)}
+.app.night .moon{opacity:1}.app.night .stars{opacity:1;animation:twinkle 2.6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.55}}
+.app.night .cl{opacity:.3}
+.app.night .awn{background:repeating-linear-gradient(90deg,#8e1745 0 48px,#f3d1e2 48px 96px)}
+.app.night .awn::after{background:radial-gradient(circle at 24px 0,#8e1745 21px,transparent 22px) 0 0/96px 20px repeat-x,radial-gradient(circle at 72px 0,#f3d1e2 21px,transparent 22px) 0 0/96px 20px repeat-x}
+.app.night .shop{background:#2a0e2c;outline-color:#ff5fa2;box-shadow:0 6px 0 var(--line),0 0 28px rgba(255,80,160,.6)}
+.app.night .shop .who2{color:#ffb3d6}
+.app.night .shop .big span{color:#ffe3f1;text-shadow:0 0 14px #ff4fa0,0 4px 0 var(--line)}
+.app.night .lamp{background:#ff4fa0;color:#fff;box-shadow:0 0 14px #ff4fa0}
+.app.night .glass{background:linear-gradient(160deg,#4d1d52,#26113d);box-shadow:inset 0 0 46px rgba(255,80,160,.5)}
+.app.night .chute{background:rgba(255,255,255,.08)}.app.night .chute::before{color:#ffd1ea}
+.app.night .sign{background:#7b2a8f}
+.app.night .paper{background:#fff3f7}
+.app.night .mgBtn{background:#6a2c91}
+.app.night .ver{color:#f6e9ff}
 .sb.on{background:#8e0b3d;color:#fff}
 .ver{position:absolute;left:10px;bottom:6px;z-index:3;font-size:12px;color:var(--ink);opacity:.55}
 .sb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
@@ -83,14 +102,14 @@ button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
 
 <div class="awn" aria-hidden="true"></div>
 <div class="scene" aria-hidden="true">
-  <svg class="bgf" style="left:36%;top:11%;transform:rotate(-14deg)"><use href="#berry"/></svg><svg class="bgf" style="right:22%;top:15%;transform:rotate(12deg)"><use href="#orng"/></svg><svg class="bgf" style="left:1%;top:60%;width:40px;height:40px"><use href="#orng"/></svg><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i>
+  <svg class="bgf" style="left:36%;top:11%;transform:rotate(-14deg)"><use href="#berry"/></svg><svg class="bgf" style="right:22%;top:15%;transform:rotate(12deg)"><use href="#orng"/></svg><svg class="bgf" style="left:1%;top:60%;width:40px;height:40px"><use href="#orng"/></svg><i class="stars"></i><i class="moon"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i>
   <svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0 140 Q180 40 380 120 T760 90 T1000 120 V300 H0Z" fill="var(--hill2)"/><path d="M0 200 Q240 110 520 180 T1000 170 V300 H0Z" fill="var(--hill)"/></svg>
 </div>
 <header class="hd">
   <div class="shop"><svg class="fr" aria-hidden="true"><use href="#berry"/></svg><span class="who2">딸기랑 오렌지는</span><h1 class="big j" aria-label="딸기랑 오렌지는 영업중"><span>영</span><span>업</span><span>중</span></h1><svg class="fr" aria-hidden="true"><use href="#orng"/></svg><span class="lamp"><i></i>OPEN</span></div>
   <div class="hr">
     <span class="pill">남은 쪽지 <b id="left">0</b> / <span id="total">0</span></span>
-    <button class="sb" id="spBtn">야한 버전만</button><button class="sb" id="sndBtn">소리 켜짐</button><button class="sb" id="fsBtn">전체화면</button>
+    <button class="sb" id="spBtn">야한 버전만</button><button class="sb" id="bgmBtn" hidden>BGM 켜짐</button><button class="sb" id="sndBtn">소리 켜짐</button><button class="sb" id="fsBtn">전체화면</button>
     <button class="sb" id="resetBtn">다시 채우기</button>
   </div>
 </header>
@@ -321,7 +340,7 @@ button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
 </div></div>
 <div class="ov" id="cf" hidden><div class="dlg"><h3>쪽지를 다시 채울까요?</h3><p>지금까지 뽑은 기록이 지워지고, 모든 질문이 다시 나올 수 있게 됩니다.</p><div class="row" style="display:flex;gap:10px;justify-content:center"><button class="x" id="cfNo">아니요</button><button class="pbtn" id="cfYes">다시 채우기</button></div></div></div>
 <div class="toast" id="toast" hidden></div>
-<div class="ver">v3</div>
+<div class="ver">v4</div>
 <canvas id="cft" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40"></canvas>
 </div>
 
@@ -562,9 +581,46 @@ const sfx={
 function humOn(){if(!SND.on||SND.hum)return;const c=ac();if(!c)return;const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type="sawtooth";o.frequency.value=72;f.type="lowpass";f.frequency.value=380;g.gain.value=.05;o.connect(f);f.connect(g);g.connect(c.destination);o.start();SND.hum={o,g}}
 function humOff(){if(!SND.hum)return;try{SND.hum.o.stop()}catch(e){}SND.hum=null}
 function sndLabel(){$("sndBtn").textContent=SND.on?"소리 켜짐":"소리 꺼짐";$("sndBtn").classList.toggle("on",false)}
-$("sndBtn").onclick=()=>{SND.on=!SND.on;try{localStorage.setItem("bo-sound",SND.on?"1":"0")}catch(e){}sndLabel();if(SND.on){ac();sfx.tap()}else humOff()};
+$("sndBtn").onclick=()=>{SND.on=!SND.on;try{localStorage.setItem("bo-sound",SND.on?"1":"0")}catch(e){}sndLabel();if(SND.on){ac();sfx.tap()}else humOff();bgmSync()};
 sndLabel();
-document.addEventListener("pointerdown",()=>{if(SND.on)ac()},{once:true});
+document.addEventListener("pointerdown",()=>{if(SND.on){ac();if(typeof bgmSync==="function")bgmSync()}},{once:true});
+
+/* ---------- BGM (직접 만든 느린 재즈 루프) ---------- */
+const BGM={on:true,timer:0,next:0,bar:0,master:null,nbuf:null};
+try{BGM.on=localStorage.getItem("bo-bgm")!=="0"}catch(e){}
+const mf=n=>440*Math.pow(2,(n-69)/12),BEAT=60/68;
+const PROG=[{v:[53,57,60,64,69],b:38,f:45},{v:[53,59,64,69],b:43,f:50},{v:[52,55,59,62,67],b:36,f:43},{v:[55,61,65,70],b:33,f:40}];
+const MEL=[[[1.5,69,.5],[2,72,1],[3.5,74,.5]],[[0.5,71,1.5],[2.5,67,1]],[[1,76,.5],[1.5,74,.5],[2,72,1.5]],[[0.5,73,1],[2,70,.5],[2.5,69,1.2]],
+ [[1.5,72,.5],[2,74,1],[3,76,.75]],[[0.5,77,1],[2,74,1.2]],[[1,72,.5],[1.5,71,.5],[2,67,1.5]],[[1,69,2]]];
+function nbuf(c){if(!BGM.nbuf){const n=c.sampleRate,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;BGM.nbuf=b}return BGM.nbuf}
+function ep(c,n,t,d,v){const g=c.createGain(),o1=c.createOscillator(),o2=c.createOscillator(),tr=c.createOscillator(),tg=c.createGain();o1.type="sine";o2.type="triangle";o1.frequency.value=mf(n);o2.frequency.value=mf(n)*2.001;tr.frequency.value=4.2;tg.gain.value=.25;tr.connect(tg);tg.connect(g.gain);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(v*.35,t+.6);g.gain.exponentialRampToValueAtTime(.0005,t+d);const g2=c.createGain();g2.gain.value=.18;o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(BGM.master);[o1,o2,tr].forEach(o=>{o.start(t);o.stop(t+d+.05)})}
+function bass(c,n,t,d){const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=mf(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(BGM.master);o.start(t);o.stop(t+d+.05)}
+function lead(c,n,t,d){const o=c.createOscillator(),v=c.createOscillator(),vg=c.createGain(),g=c.createGain(),f=c.createBiquadFilter();o.type="triangle";o.frequency.value=mf(n);v.frequency.value=5;vg.gain.value=mf(n)*.008;v.connect(vg);vg.connect(o.frequency);f.type="lowpass";f.frequency.value=1800;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.08);g.gain.setValueAtTime(.09,t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d+.3);o.connect(f);f.connect(g);g.connect(BGM.master);[o,v].forEach(x=>{x.start(t);x.stop(t+d+.4)})}
+function kick(c,t){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(BGM.master);o.start(t);o.stop(t+.32)}
+function nz(c,t,d,v,type,fq){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nbuf(c);f.type=type;f.frequency.value=fq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(BGM.master);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
+function schedBar(c,i,t){
+  const ch=PROG[i%4],B=BEAT,sw=B*.66;
+  ch.v.forEach((n,k)=>ep(c,n,t+k*.012,B*2.2,.07));ch.v.forEach((n,k)=>ep(c,n,t+B*2+sw*.5+k*.01,B*1.6,.045));
+  bass(c,ch.b,t,B*.95);bass(c,ch.f,t+B*2+sw*.5,B*.8);bass(c,ch.b,t+B*3.5,B*.45);
+  kick(c,t);kick(c,t+B*2+sw*.5);
+  nz(c,t+B,.12,.1,"bandpass",1700);nz(c,t+B*3,.12,.1,"bandpass",1700);
+  for(let k=0;k<4;k++){nz(c,t+k*B,.04,.035,"highpass",7000);nz(c,t+k*B+sw,.03,.025,"highpass",7000)}
+  (MEL[i%8]||[]).forEach(([b,n,d])=>lead(c,n,t+b*B,d*B));
+  for(let k=0;k<3;k++)nz(c,t+Math.random()*B*4,.008,.05,"highpass",3000);
+}
+function bgmStart(){
+  if(BGM.master)return;const c=ac();if(!c)return;
+  const m=c.createGain(),f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=2600;m.gain.setValueAtTime(0,c.currentTime);m.gain.linearRampToValueAtTime(.32,c.currentTime+2);m.connect(f);f.connect(c.destination);BGM.master=m;
+  BGM.next=c.currentTime+.15;BGM.bar=0;
+  BGM.timer=setInterval(()=>{if(!BGM.master)return;while(BGM.next<c.currentTime+.8){schedBar(c,BGM.bar++,BGM.next);BGM.next+=BEAT*4}},200);
+}
+function bgmStop(){
+  if(!BGM.master)return;const c=ac(),m=BGM.master;clearInterval(BGM.timer);BGM.master=null;
+  try{m.gain.cancelScheduledValues(c.currentTime);m.gain.setValueAtTime(m.gain.value,c.currentTime);m.gain.linearRampToValueAtTime(0,c.currentTime+.8);setTimeout(()=>{try{m.disconnect()}catch(e){}},1000)}catch(e){}
+}
+function bgmSync(){const want=spicy&&BGM.on&&SND.on&&!document.hidden;want?bgmStart():bgmStop();const b=$("bgmBtn");b.hidden=!spicy;b.textContent=BGM.on?"BGM 켜짐":"BGM 꺼짐";$("app").classList.toggle("night",spicy)}
+$("bgmBtn").onclick=()=>{BGM.on=!BGM.on;try{localStorage.setItem("bo-bgm",BGM.on?"1":"0")}catch(e){}if(BGM.on)ac();bgmSync()};
+document.addEventListener("visibilitychange",()=>bgmSync());
 
 /* ---------- 꽃가루 ---------- */
 function confetti(){
@@ -683,8 +739,8 @@ function renderDone(){
   pc.innerHTML=`<div class="hello"><div class="meta"><span class="stamp" style="background:var(--tom)">마감</span></div><h2>${spicy?"야한 쪽지를":"쪽지를"} 전부 뽑았어요</h2><p>${QS.filter(inMode).length}개의 질문을 모두 이야기했습니다. 처음부터 다시 하려면 쪽지를 다시 채워 주세요.</p><button class="pbtn" data-refill>쪽지 다시 채우기</button></div>`;
   unfold();
 }
-function spLabel(){const b=$("spBtn");b.classList.toggle("on",spicy);b.textContent=spicy?"야한 버전 ON":"야한 버전만";document.querySelector(".lamp").lastChild.textContent=spicy?"19금":"OPEN"}
-$("spBtn").onclick=()=>{if(busy)return;if(aim){aim=false;mv=0;humOff();clearTimeout(aimT);setPad(false);claw.style.transition=""}spicy=!spicy;try{localStorage.setItem("bo-spicy",spicy?"1":"0")}catch(e){}spLabel();upd();sfx.tap();toast(spicy?"야한 버전: 19금 쪽지와 매운맛 쪽지만 나와요.":"일반 버전으로 돌아왔어요.")};
+function spLabel(){const b=$("spBtn");b.classList.toggle("on",spicy);b.textContent=spicy?"야한 버전 ON":"야한 버전만";document.querySelector(".lamp").lastChild.textContent=spicy?"19금":"OPEN";bgmSync()}
+$("spBtn").onclick=()=>{if(busy)return;if(aim){aim=false;mv=0;humOff();clearTimeout(aimT);setPad(false);claw.style.transition=""}spicy=!spicy;try{localStorage.setItem("bo-spicy",spicy?"1":"0")}catch(e){}spLabel();upd();sfx.tap();if(spicy)ac();toast(spicy?"심야 영업 시작: 19금 쪽지와 매운맛 쪽지만 나와요.":"일반 버전으로 돌아왔어요.")};
 spLabel();
 $("resetBtn").onclick=()=>$("cf").hidden=false;
 $("cfNo").onclick=()=>$("cf").hidden=true;
